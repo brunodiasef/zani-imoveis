@@ -1,0 +1,234 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 56% 9%;
+    --foreground: 40 30% 90%;
+    --card: 220 52% 12%;
+    --card-foreground: 40 30% 90%;
+    --popover: 220 52% 11%;
+    --popover-foreground: 40 30% 90%;
+    --primary: 42 55% 62%;
+    --primary-foreground: 220 56% 9%;
+    --secondary: 220 45% 16%;
+    --secondary-foreground: 40 30% 90%;
+    --muted: 220 40% 16%;
+    --muted-foreground: 220 15% 62%;
+    --accent: 220 40% 18%;
+    --accent-foreground: 40 30% 92%;
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 35% 20%;
+    --input: 220 35% 22%;
+    --ring: 42 55% 62%;
+    --radius: 0.85rem;
+    color-scheme: dark;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-navy-900 font-sans text-foreground antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: rgba(212, 180, 106, 0.35);
+  }
+}
+
+@layer components {
+  .fino-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 180, 106, 0.25) transparent;
+  }
+  .fino-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .fino-scroll::-webkit-scrollbar-thumb {
+    background: rgba(212, 180, 106, 0.22);
+    border-radius: 99px;
+  }
+  .fino-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .chip {
+    @apply inline-flex h-9 min-w-[2.75rem] items-center justify-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 text-sm font-medium text-foreground/80 transition-all duration-200 hover:border-gold/50 hover:text-cream;
+  }
+  .chip[data-ativo="true"] {
+    @apply border-gold bg-gold/15 text-gold-light shadow-[0_0_0_1px_rgba(212,180,106,.35)_inset];
+  }
+  .campo {
+    @apply h-11 w-full rounded-xl border border-white/10 bg-navy-950/60 px-3.5 text-sm text-cream placeholder:text-foreground/35 outline-none transition focus:border-gold/60 focus:ring-2 focus:ring-gold/20;
+  }
+  .rotulo {
+    @apply mb-2 block text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/50;
+  }
+  .btn-ouro {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-gold-light to-gold px-5 font-semibold text-navy-950 shadow-[0_8px_24px_-8px_rgba(212,180,106,.6)] transition-all duration-200 hover:brightness-105 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-linha {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.03] px-5 font-medium text-cream transition-all duration-200 hover:border-gold/50 hover:bg-white/[0.06] active:scale-[.98];
+  }
+  .esqueleto {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0, rgba(255, 255, 255, 0.07) 40px, rgba(255, 255, 255, 0.03) 80px);
+    background-size: 800px 100%;
+    @apply animate-shimmer;
+  }
+}
+
+/* ---------- Mapa ---------- */
+.leaflet-container {
+  background: #0a1324;
+  font-family: Manrope, system-ui, sans-serif;
+}
+.mapa-navy .leaflet-tile-pane {
+  filter: invert(1) grayscale(1) sepia(0.55) hue-rotate(172deg) saturate(2.2) brightness(0.78) contrast(1.18);
+}
+.leaflet-control-attribution {
+  background: rgba(7, 14, 28, 0.72) !important;
+  color: rgba(243, 236, 221, 0.55) !important;
+  font-size: 10px !important;
+  border-top-left-radius: 8px;
+  backdrop-filter: blur(6px);
+}
+.leaflet-control-attribution a {
+  color: rgba(232, 210, 155, 0.8) !important;
+}
+.leaflet-bar {
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6) !important;
+}
+.leaflet-bar a {
+  background: rgba(13, 24, 45, 0.92) !important;
+  color: #f3ecdd !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  width: 38px !important;
+  height: 38px !important;
+  line-height: 38px !important;
+  font-size: 18px !important;
+  backdrop-filter: blur(8px);
+  transition: background 0.2s, color 0.2s;
+}
+.leaflet-bar a:hover {
+  background: rgba(27, 44, 79, 0.98) !important;
+  color: #e8d29b !important;
+}
+
+/* Marcadores de preço */
+.marcador-preco {
+  background: transparent !important;
+  border: 0 !important;
+}
+.marcador-preco .pino {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform: translate(-50%, 0);
+  white-space: nowrap;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #f3ecdd;
+  color: #0a1324;
+  font-family: Manrope, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 12.5px;
+  letter-spacing: -0.01em;
+  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(10, 19, 36, 0.15);
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.2s, color 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+}
+.marcador-preco .pino::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+  border-radius: 2px;
+  z-index: -1;
+}
+.marcador-preco:hover .pino,
+.marcador-preco.realce .pino {
+  transform: translate(-50%, -3px) scale(1.07);
+  box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(212, 180, 106, 0.8);
+}
+.marcador-preco.selecionado .pino {
+  background: linear-gradient(180deg, #ecd8a2, #d4b46a);
+  color: #070e1c;
+  transform: translate(-50%, -4px) scale(1.14);
+  box-shadow: 0 12px 28px -6px rgba(212, 180, 106, 0.55), 0 0 0 3px rgba(212, 180, 106, 0.3);
+}
+.marcador-preco.favorito .pino::before {
+  content: "♥";
+  margin-right: 4px;
+  color: #c2553f;
+}
+.marcador-preco.selecionado.favorito .pino::before {
+  color: #7d2a1b;
+}
+
+.marcador-poi {
+  background: transparent !important;
+  border: 0 !important;
+}
+.marcador-poi .poi {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgba(7, 14, 28, 0.9);
+  box-shadow: 0 4px 12px -3px rgba(0, 0, 0, 0.6);
+  transform: translate(-50%, -50%);
+  animation: aparece-poi 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.marcador-poi .poi svg {
+  width: 14px;
+  height: 14px;
+}
+@keyframes aparece-poi {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+.leaflet-tooltip.dica-poi {
+  background: rgba(7, 14, 28, 0.94);
+  color: #f3ecdd;
+  border: 1px solid rgba(212, 180, 106, 0.3);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 12px;
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.6);
+}
+.leaflet-tooltip.dica-poi::before {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

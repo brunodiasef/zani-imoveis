@@ -1,0 +1,129 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import { imovelPorId } from "@/data/imoveis";
+
+export interface Visita {
+  id: string;
+  imovelId: string;
+  data: string; // AAAA-MM-DD
+  hora: string; // HH:MM
+  nome: string;
+  telefone: string;
+  criadaEm: string;
+}
+
+function usarArmazenado<T>(chave: string, inicial: T) {
+  const [valor, setValor] = useState<T>(() => {
+    try {
+      const salvo = localStorage.getItem(chave);
+      return salvo ? (JSON.parse(salvo) as T) : inicial;
+    } catch {
+      return inicial;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(chave, JSON.stringify(valor));
+    } catch {
+      /* armazenamento indisponível: segue só em memória */
+    }
+  }, [chave, valor]);
+  return [valor, setValor] as const;
+}
+
+export const LIMITE_COMPARACAO = 3;
+
+interface Estado {
+  favoritos: string[];
+  ehFavorito: (id: string) => boolean;
+  alternarFavorito: (id: string) => void;
+  comparacao: string[];
+  naComparacao: (id: string) => boolean;
+  alternarComparacao: (id: string) => void;
+  limparComparacao: () => void;
+  visitas: Visita[];
+  agendarVisita: (v: Omit<Visita, "id" | "criadaEm">) => Visita;
+  cancelarVisita: (id: string) => void;
+  agendandoId: string | null;
+  abrirAgendamento: (id: string) => void;
+  fecharAgendamento: () => void;
+}
+
+const Contexto = createContext<Estado | null>(null);
+
+export function ProvedorEstado({ children }: { children: ReactNode }) {
+  const [favoritos, setFavoritos] = usarArmazenado<string[]>("zani:favoritos", []);
+  const [comparacao, setComparacao] = usarArmazenado<string[]>("zani:comparacao", []);
+  const [visitas, setVisitas] = usarArmazenado<Visita[]>("zani:visitas", []);
+  const [agendandoId, setAgendandoId] = useState<string | null>(null);
+
+  const alternarFavorito = useCallback(
+    (id: string) => {
+      const im = imovelPorId(id);
+      if (favoritos.includes(id)) {
+        toast("Removido dos favoritos", { description: im?.titulo });
+        setFavoritos(favoritos.filter((x) => x !== id));
+      } else {
+        toast.success("Salvo nos favoritos", { description: im?.titulo });
+        setFavoritos([...favoritos, id]);
+      }
+    },
+    [favoritos, setFavoritos],
+  );
+
+  const alternarComparacao = useCallback(
+    (id: string) => {
+      if (comparacao.includes(id)) {
+        setComparacao(comparacao.filter((x) => x !== id));
+        return;
+      }
+      if (comparacao.length >= LIMITE_COMPARACAO) {
+        toast.error(`Você pode comparar até ${LIMITE_COMPARACAO} imóveis`, {
+          description: "Remova um imóvel da comparação para adicionar outro.",
+        });
+        return;
+      }
+      setComparacao([...comparacao, id]);
+    },
+    [comparacao, setComparacao],
+  );
+
+  const agendarVisita = useCallback(
+    (v: Omit<Visita, "id" | "criadaEm">) => {
+      const nova: Visita = { ...v, id: `v-${Date.now()}`, criadaEm: new Date().toISOString() };
+      setVisitas((atual) => [...atual, nova].sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora)));
+      return nova;
+    },
+    [setVisitas],
+  );
+
+  const valor = useMemo<Estado>(
+    () => ({
+      favoritos,
+      ehFavorito: (id) => favoritos.includes(id),
+      alternarFavorito,
+      comparacao,
+      naComparacao: (id) => comparacao.includes(id),
+      alternarComparacao,
+      limparComparacao: () => setComparacao([]),
+      visitas,
+      agendarVisita,
+      cancelarVisita: (id) => {
+        setVisitas((atual) => atual.filter((v) => v.id !== id));
+        toast("Visita cancelada");
+      },
+      agendandoId,
+      abrirAgendamento: setAgendandoId,
+      fecharAgendamento: () => setAgendandoId(null),
+    }),
+    [favoritos, alternarFavorito, comparacao, alternarComparacao, setComparacao, visitas, agendarVisita, setVisitas, agendandoId],
+  );
+
+  return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
+}
+
+export function useEstado() {
+  const c = useContext(Contexto);
+  if (!c) throw new Error("useEstado precisa estar dentro de ProvedorEstado");
+  return c;
+}
