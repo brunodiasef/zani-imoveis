@@ -1,6 +1,6 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import L from "leaflet";
-import { Bath, BedDouble, CalendarDays, Car, Heart, Maximize2, X } from "lucide-react";
+import { Bath, BedDouble, CalendarDays, Car, Check, Heart, Maximize2, Scale, X } from "lucide-react";
 import { urlFoto, type Imovel } from "@/data/imoveis";
 import { CATEGORIAS_POI, CENTRO_CIDADE, PONTOS, type CategoriaPoi } from "@/data/cidade";
 import { formatarArea, formatarPrecoMarcador, formatarReais } from "@/lib/formato";
@@ -67,7 +67,7 @@ export const Mapa = forwardRef<MapaRef, Props>(function Mapa(
   cbMover.current = onMover;
 
   const [pos, setPos] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
-  const { ehFavorito, alternarFavorito, abrirAgendamento, favoritos } = useEstado();
+  const { ehFavorito, alternarFavorito, abrirAgendamento, favoritos, naComparacao, alternarComparacao } = useEstado();
   const selecionado = imoveis.find((i) => i.id === selecionadoId) ?? null;
 
   // Criação do mapa
@@ -274,7 +274,7 @@ export const Mapa = forwardRef<MapaRef, Props>(function Mapa(
   let estilo: CSSProperties | undefined;
   let abaixo = false;
   if (pos && !compacto) {
-    abaixo = pos.y < 360;
+    abaixo = pos.y < 410;
     const x = Math.min(Math.max(pos.x, larguraCartao / 2 + 12), pos.w - larguraCartao / 2 - 12);
     estilo = {
       left: x,
@@ -349,6 +349,20 @@ export const Mapa = forwardRef<MapaRef, Props>(function Mapa(
                 Detalhes
               </button>
             </div>
+            <button
+              type="button"
+              aria-pressed={naComparacao(selecionado.id)}
+              onClick={() => alternarComparacao(selecionado.id)}
+              className={cn(
+                "flex h-9 w-full items-center justify-center gap-2 rounded-full border text-xs font-semibold transition-all duration-200 active:scale-[.98]",
+                naComparacao(selecionado.id)
+                  ? "border-gold bg-gold/15 text-gold-light"
+                  : "border-white/12 text-cream/85 hover:border-gold/50 hover:text-cream",
+              )}
+            >
+              {naComparacao(selecionado.id) ? <Check className="h-3.5 w-3.5" /> : <Scale className="h-3.5 w-3.5 text-gold" />}
+              {naComparacao(selecionado.id) ? "Na comparação (clique para remover)" : "Adicionar à comparação"}
+            </button>
           </div>
         </div>
       )}

@@ -78,7 +78,7 @@ export const CartaoImovel = forwardRef<HTMLElement, Props>(function CartaoImovel
             }}
             className={cn(
               "grid h-9 w-9 place-items-center rounded-full backdrop-blur transition-all duration-200 active:scale-90",
-              comp ? "bg-gold text-navy-950" : "bg-navy-950/60 text-cream opacity-0 group-hover:opacity-100 focus:opacity-100 max-md:opacity-100 hover:bg-navy-950/85",
+              comp ? "bg-gold text-navy-950" : "bg-navy-950/60 text-cream hover:bg-navy-950/85",
             )}
           >
             <Scale className="h-4 w-4" />
