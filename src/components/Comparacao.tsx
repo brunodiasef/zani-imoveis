@@ -83,7 +83,6 @@ const LINHAS: Linha[] = [
 export function DialogoComparacao({ aberto, onFechar, onAbrirImovel }: { aberto: boolean; onFechar: () => void; onAbrirImovel: (id: string) => void }) {
   const { comparacao, alternarComparacao } = useEstado();
   const itens = comparacao.map(imovelPorId).filter(Boolean) as Imovel[];
-  const misturado = new Set(itens.map((i) => i.finalidade)).size > 1;
 
   return (
     <Dialog open={aberto} onOpenChange={(o) => !o && onFechar()}>
@@ -93,8 +92,7 @@ export function DialogoComparacao({ aberto, onFechar, onAbrirImovel }: { aberto:
           <DialogDescription className="text-sm text-foreground/55">
             {itens.length < 2
               ? "Adicione pelo menos dois imóveis à comparação pelo ícone de balança nos cartões."
-              : "Os destaques em dourado indicam a melhor opção em cada item."}
-            {misturado && " Atenção: você está comparando imóveis para venda e para aluguel."}
+              : `Comparando imóveis ${itens[0].finalidade === "venda" ? "à venda" : "para alugar"}. Os destaques em dourado indicam a melhor opção em cada item.`}
           </DialogDescription>
         </div>
         {itens.length > 0 && (

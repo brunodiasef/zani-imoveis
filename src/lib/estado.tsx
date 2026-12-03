@@ -53,7 +53,17 @@ const Contexto = createContext<Estado | null>(null);
 
 export function ProvedorEstado({ children }: { children: ReactNode }) {
   const [favoritos, setFavoritos] = usarArmazenado<string[]>("zani:favoritos", []);
-  const [comparacao, setComparacao] = usarArmazenado<string[]>("zani:comparacao", []);
+  const [comparacaoSalva, setComparacao] = usarArmazenado<string[]>("zani:comparacao", []);
+  // Só imóveis da mesma finalidade (venda com venda, aluguel com aluguel).
+  // Corrige também listas antigas, salvas antes desta regra, que misturavam os dois.
+  const comparacao = useMemo(() => {
+    const validos = comparacaoSalva.filter((id) => imovelPorId(id));
+    if (validos.length === 0) return validos;
+    // Se uma lista antiga misturava os dois, fica a finalidade que tem mais imóveis
+    const vendas = validos.filter((id) => imovelPorId(id)!.finalidade === "venda").length;
+    const finalidade = vendas * 2 > validos.length ? "venda" : vendas * 2 < validos.length ? "aluguel" : imovelPorId(validos[0])!.finalidade;
+    return validos.filter((id) => imovelPorId(id)!.finalidade === finalidade);
+  }, [comparacaoSalva]);
   const [visitas, setVisitas] = usarArmazenado<Visita[]>("zani:visitas", []);
   const [agendandoId, setAgendandoId] = useState<string | null>(null);
 
@@ -75,6 +85,16 @@ export function ProvedorEstado({ children }: { children: ReactNode }) {
     (id: string) => {
       if (comparacao.includes(id)) {
         setComparacao(comparacao.filter((x) => x !== id));
+        return;
+      }
+      const novo = imovelPorId(id);
+      const primeiro = comparacao.length ? imovelPorId(comparacao[0]) : undefined;
+      if (novo && primeiro && novo.finalidade !== primeiro.finalidade) {
+        const atual = primeiro.finalidade === "venda" ? "à venda" : "para alugar";
+        const outro = novo.finalidade === "venda" ? "à venda" : "para alugar";
+        toast.error("Compare imóveis do mesmo tipo de negócio", {
+          description: `Sua comparação tem imóveis ${atual}. Para comparar este imóvel ${outro}, limpe a comparação primeiro.`,
+        });
         return;
       }
       if (comparacao.length >= LIMITE_COMPARACAO) {
