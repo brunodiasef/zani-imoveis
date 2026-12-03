@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import {
   ArrowLeft, Bath, BedDouble, Bus, CalendarDays, Car, Check, ChevronLeft, ChevronRight, GraduationCap, Grid3x3,
-  Heart, Hospital, Images, MapPin, Maximize2, Scale, Share2, Trees, X, Info, BadgeCheck,
+  Heart, Hospital, Images, MapPin, Maximize2, Scale, Share2, Smartphone, Trees, X, Info, BadgeCheck,
 } from "lucide-react";
+import { urlAplicativo } from "@/lib/aplicativo";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { IMOVEIS, urlFoto, type Imovel } from "@/data/imoveis";
@@ -274,9 +275,20 @@ export function PaginaImovel({ imovel, onVoltar, onAbrirImovel }: { imovel: Imov
                   </div>
                 )}
               </dl>
-              <button type="button" onClick={() => abrirAgendamento(imovel.id)} className="btn-ouro mt-6 h-12 w-full text-[15px]">
-                <CalendarDays className="h-5 w-5" /> Agendar visita
-              </button>
+              <div className="mt-6 grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => abrirAgendamento(imovel.id)} className="btn-ouro h-12 gap-1.5 whitespace-nowrap px-2 text-[13px] max-sm:text-xs">
+                  <CalendarDays className="h-4 w-4 shrink-0 max-sm:h-3.5 max-sm:w-3.5" /> Agendar visita
+                </button>
+                <a
+                  href={urlAplicativo(imovel)}
+                  target="_blank"
+                  rel="noopener"
+                  title="Abre o aplicativo da imobiliária para você deixar seu nome e telefone"
+                  className="btn-linha h-12 gap-1.5 whitespace-nowrap border-gold/45 px-2 text-[13px] font-semibold text-gold-light max-sm:text-xs"
+                >
+                  <Smartphone className="h-4 w-4 shrink-0 max-sm:h-3.5 max-sm:w-3.5" /> Acessar aplicativo
+                </a>
+              </div>
               <button
                 type="button"
                 onClick={() => toast.success("Pedido enviado ao corretor", { description: "Simulação: em um site real, um corretor entraria em contato." })}

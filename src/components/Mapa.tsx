@@ -1,6 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import L from "leaflet";
-import { Bath, BedDouble, CalendarDays, Car, Check, Heart, Maximize2, Scale, X } from "lucide-react";
+import { Bath, BedDouble, CalendarDays, Car, Check, Heart, Maximize2, Scale, Smartphone, X } from "lucide-react";
+import { urlAplicativo } from "@/lib/aplicativo";
 import { urlFoto, type Imovel } from "@/data/imoveis";
 import { CATEGORIAS_POI, CENTRO_CIDADE, PONTOS, type CategoriaPoi } from "@/data/cidade";
 import { formatarArea, formatarPrecoMarcador, formatarReais } from "@/lib/formato";
@@ -268,13 +269,13 @@ export const Mapa = forwardRef<MapaRef, Props>(function Mapa(
     return () => window.removeEventListener("keydown", tecla);
   }, [selecionadoId]);
 
-  const larguraCartao = 300;
+  const larguraCartao = 320;
   const compacto = pos ? pos.w < 560 : false;
   const previaNaTela = pos && pos.x > -20 && pos.x < pos.w + 20 && pos.y > -20 && pos.y < pos.h + 20;
   let estilo: CSSProperties | undefined;
   let abaixo = false;
   if (pos && !compacto) {
-    abaixo = pos.y < 410;
+    abaixo = pos.y < 425;
     const x = Math.min(Math.max(pos.x, larguraCartao / 2 + 12), pos.w - larguraCartao / 2 - 12);
     estilo = {
       left: x,
@@ -342,27 +343,39 @@ export const Mapa = forwardRef<MapaRef, Props>(function Mapa(
               <span className="flex items-center gap-1"><Maximize2 className="h-3 w-3 text-gold/70" />{formatarArea(selecionado.area)}</span>
             </div>
             <div className="flex gap-2">
-              <button type="button" className="btn-ouro h-10 flex-1 text-sm" onClick={() => abrirAgendamento(selecionado.id)}>
-                <CalendarDays className="h-4 w-4" /> Agendar visita
+              <button type="button" className="btn-ouro h-10 shrink-0 gap-1.5 whitespace-nowrap px-3 text-xs" onClick={() => abrirAgendamento(selecionado.id)}>
+                <CalendarDays className="h-3.5 w-3.5 shrink-0" /> Agendar visita
               </button>
-              <button type="button" className="btn-linha h-10 px-4 text-sm" onClick={() => onAbrir(selecionado.id)}>
+              <a
+                href={urlAplicativo(selecionado)}
+                target="_blank"
+                rel="noopener"
+                title="Abre o aplicativo da imobiliária para você deixar seu nome e telefone"
+                className="btn-linha h-10 flex-1 gap-1.5 whitespace-nowrap border-gold/45 px-2 text-xs font-semibold text-gold-light"
+              >
+                <Smartphone className="h-3.5 w-3.5 shrink-0" /> Acessar aplicativo
+              </a>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" className="btn-linha h-9 px-2 text-xs" onClick={() => onAbrir(selecionado.id)}>
                 Detalhes
               </button>
+              <button
+                type="button"
+                aria-pressed={naComparacao(selecionado.id)}
+                title={naComparacao(selecionado.id) ? "Remover da comparação" : "Adicionar à comparação"}
+                onClick={() => alternarComparacao(selecionado.id)}
+                className={cn(
+                  "flex h-9 items-center justify-center gap-1.5 rounded-full border px-2 text-xs font-semibold transition-all duration-200 active:scale-[.98]",
+                  naComparacao(selecionado.id)
+                    ? "border-gold bg-gold/15 text-gold-light"
+                    : "border-white/12 text-cream/85 hover:border-gold/50 hover:text-cream",
+                )}
+              >
+                {naComparacao(selecionado.id) ? <Check className="h-3.5 w-3.5" /> : <Scale className="h-3.5 w-3.5 text-gold" />}
+                {naComparacao(selecionado.id) ? "Na comparação" : "Comparar"}
+              </button>
             </div>
-            <button
-              type="button"
-              aria-pressed={naComparacao(selecionado.id)}
-              onClick={() => alternarComparacao(selecionado.id)}
-              className={cn(
-                "flex h-9 w-full items-center justify-center gap-2 rounded-full border text-xs font-semibold transition-all duration-200 active:scale-[.98]",
-                naComparacao(selecionado.id)
-                  ? "border-gold bg-gold/15 text-gold-light"
-                  : "border-white/12 text-cream/85 hover:border-gold/50 hover:text-cream",
-              )}
-            >
-              {naComparacao(selecionado.id) ? <Check className="h-3.5 w-3.5" /> : <Scale className="h-3.5 w-3.5 text-gold" />}
-              {naComparacao(selecionado.id) ? "Na comparação (clique para remover)" : "Adicionar à comparação"}
-            </button>
           </div>
         </div>
       )}
